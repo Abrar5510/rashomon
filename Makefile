@@ -111,8 +111,12 @@ boltons: ## extract + probes + prune to runnable functions + packets + history
 	@echo "Next: run the 🎭 rashomon skill in Bob on out/boltons/packets/B*.md,"
 	@echo "then:  make merge score ROOT=targets/boltons OUT=out/boltons"
 
-check: ## test suite
+check: demo/target_repo ## test suite
 	$(PYTHON) -m pytest -q tests
+
+demo/target_repo: ## the tests need this generated repo and its fixtures
+	$(PYTHON) demo/build_target_repo.py
+	$(PYTHON) demo/fixtures/make_fixtures.py
 
 web: ## serve the leaderboard locally
 	cd web && $(PYTHON) -m http.server 8000
