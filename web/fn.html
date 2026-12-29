@@ -3,39 +3,25 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Rashomon — function detail</title>
+<title>Rashomon: function detail</title>
+<meta name="description" content="Five AI readers predict what a function returns, then the code is run. Functions are ranked by how often the readers were wrong." />
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Rashomon</h1>
-    <p class="tag">Five independent readers predict what your function returns. Then we run it.
-      Disagreement is a number, not an opinion.</p>
-    <p class="meta" id="meta"></p>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./">Rashomon</a>
+  <nav aria-label="Main">
+    <a href="https://github.com/Abrar5510/rashomon">GitHub</a>
+    <a href="https://github.com/Abrar5510/rashomon#the-pipeline">How it works</a>
+  </nav>
 </header>
 
 <main class="wrap">
-  <p class="crumb"><a href="./">← all functions</a></p>
-  <div id="fn-error" class="empty" hidden></div>
-  <div id="fn-body" hidden>
-    <h3 class="detail-title" id="fn-title"></h3>
-  </div>
+  <p class="crumb"><a href="./">Back to all functions</a></p>
+  <div class="detail" id="fn-body"></div>
 </main>
 
-<footer class="wrap">
-  <nav class="footer-links" aria-label="Footer navigation">
-    <a href="https://github.com/your-org/rashomon" target="_blank" rel="noopener">GitHub repository</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="https://github.com/your-org/rashomon/blob/main/docs/how-it-works.md" target="_blank" rel="noopener">How it works</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="https://github.com/your-org/rashomon/blob/main/docs/api.md" target="_blank" rel="noopener">Documentation</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="./">← back to leaderboard</a>
-  </nav>
-  <p id="foot"></p>
-</footer>
+<footer class="wrap"><p id="foot"></p></footer>
 
 <script src="./common.js"></script>
 <script src="./fn.js"></script>

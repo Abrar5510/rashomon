@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import shutil
 import os
 import re
 import subprocess
@@ -594,3 +596,11 @@ def test_witness_checkpoint_aborts_after_consecutive_failures(tmp_path):
     assert ck.exists()                          # partial progress survived
     saved = json.loads(ck.read_text(encoding="utf-8"))
     assert "m.py::a" in saved                   # a was written before the abort
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.mark.parametrize("name", ["common.js", "app.js", "fn.js"])
+def test_web_scripts_parse(name):
+    script = Path(__file__).resolve().parents[1] / "web" / name
+    result = subprocess.run(["node", "--check", str(script)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

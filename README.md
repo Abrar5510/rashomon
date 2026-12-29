@@ -13,7 +13,9 @@ because **the interpreter is the ground truth**.
 
 Tagline: *CRUXEval uses code to grade models. Rashomon uses models to grade code.*
 
-**Live:** https://rashomon-iota.vercel.app · **Repo:** https://github.com/Abrar5510/rashomon
+**Site:** https://rashomon-iota.vercel.app (offline when last checked, 29 December 2026; `make web` runs it locally) · **Repo:** https://github.com/Abrar5510/rashomon
+
+![The leaderboard, with every prediction drawn as one square](docs/site.jpg)
 
 ---
 
@@ -191,6 +193,11 @@ $ make stats ROOT=targets/boltons OUT=out/boltons
             branches    -0.183   0.3303  [-0.54,  0.27]
 ```
 
+**Known limit:** `runner.py` turns a generator into a list before comparing, and the readers are not told.
+39 of the 113 wrong answers said "generator object", which is what plain Python returns, so
+`OrderedMultiDict.itervalues`, `iteritems` and `iterkeys` rank higher than they should. Telling the readers
+in `packet.py` and running the session again would fix it.
+
 ## Results (bundled offline demo)
 
 `python3 -m rashomon.cli score --root demo/target_repo --out rashomon_out`
@@ -241,7 +248,7 @@ sandbox.** Only point Rashomon at repositories you already trust to run code fro
 
 `web/` is buildless static HTML/CSS/JS: the leaderboard plus a shareable
 `web/fn.html?id=<key>` detail page per function, and a "be the 6th witness"
-guess box on every probe — you predict the output before the cards flip; the
+guess box on every probe: you predict the output before the readers' answers show. The
 check runs entirely in the browser and stores nothing. Serve it anywhere:
 
 ```bash

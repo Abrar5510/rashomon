@@ -3,131 +3,75 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Rashomon — readability leaderboard</title>
+<title>Rashomon: readability leaderboard</title>
+<meta name="description" content="Five AI readers predict what a function returns, then the code is run. Functions are ranked by how often the readers were wrong." />
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Rashomon</h1>
-    <p class="tag">Five independent readers predict what your function returns. Then we run it.
-      Disagreement is a number, not an opinion.</p>
-    <p class="meta" id="meta"></p>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./">Rashomon</a>
+  <nav aria-label="Main">
+    <a href="https://github.com/Abrar5510/rashomon">GitHub</a>
+    <a href="https://github.com/Abrar5510/rashomon#the-pipeline">How it works</a>
+  </nav>
 </header>
 
 <main class="wrap">
-  <!-- Hero / Landing Section -->
-  <section class="hero" id="hero">
-    <h2>What is Rashomon?</h2>
-    <p class="hero-lead">Five AI readers predict what your function returns. We run it. Wrong predictions = confusing code.</p>
-
-    <div class="metrics-explainer" role="region" aria-label="Metric explanations">
-      <div class="metric-card" data-tooltip="misread-rate">
-        <span class="metric-icon">📊</span>
-        <strong>Misread rate</strong>
-        <span class="metric-desc">% of predictions that were wrong (abstentions count as wrong)</span>
-      </div>
-      <div class="metric-card" data-tooltip="ci">
-        <span class="metric-icon">📈</span>
-        <strong>95% CI</strong>
-        <span class="metric-desc">Wilson interval — lower bound >20% = statistically confusing</span>
-      </div>
-      <div class="metric-card" data-tooltip="disagreement">
-        <span class="metric-icon">🤷</span>
-        <strong>Disagreement</strong>
-        <span class="metric-desc">Average distinct answers per probe — higher = readers disagree</span>
-      </div>
-      <div class="metric-card" data-tooltip="clean">
-        <span class="metric-icon">✅</span>
-        <strong>Clean witnesses</strong>
-        <span class="metric-desc">Readers who got EVERY probe right (out of 5)</span>
-      </div>
-      <div class="metric-card" data-tooltip="bugfixes">
-        <span class="metric-icon">🐛</span>
-        <strong>Bug fixes</strong>
-        <span class="metric-desc">Git commits fixing bugs that actually changed this function</span>
-      </div>
-    </div>
-
-    <p class="hero-footnote">Ranked by misread rate. Click any row to see the five readers' predictions and play "Be the 6th witness."</p>
-    <button class="hero-dismiss" id="heroDismiss" aria-label="Dismiss introduction">Got it — show me the leaderboard</button>
-  </section>
-
-  <section class="controls">
-    <input id="search" type="search" placeholder="filter by name or file…" />
-    <div class="sorts" id="sorts">
-      <button data-sort="misread_rate" class="on" title="Misread rate (default)">misread rate</button>
-      <button data-sort="disagreement_mean" title="Average distinct answers per probe">disagreement</button>
-      <button data-sort="bug_fixes" title="Bug-fix commits touching this function">bug fixes</button>
-      <button data-sort="key" title="Alphabetical by qualified name">name</button>
+  <section class="hero">
+    <h1>Unit tests for readability</h1>
+    <p>Five AI readers predict what a function returns. Then we run it. Every dark square is a reader who got it wrong.</p>
+    <a class="btn" href="#ranking">See the ranking</a>
+    <div class="matrix" id="matrix"></div>
+    <div class="key">
+      <span><i class="cell no"></i>Misread</span>
+      <span><i class="cell"></i>Matched the run</span>
+      <span id="meta"></span>
     </div>
   </section>
 
-  <section class="chart-card">
-    <h2>Do the most misread functions have the most bug fixes?</h2>
-    <div id="chart"></div>
-    <p class="foot" id="corr"></p>
-  </section>
-
-  <section id="list"></section>
-
-  <section class="empty" id="empty" hidden>
-    <div class="empty-state">
-      <div class="empty-icon">📭</div>
+  <section id="ranking">
+    <h2>Most misread functions</h2>
+    <p class="muted">Open a function to read it, guess the result yourself and see what each reader said.</p>
+    <div class="controls">
+      <label>Filter by name or file <input id="search" type="search" /></label>
+      <div class="sorts" id="sorts" role="group" aria-label="Sort by">
+        <button data-sort="misread_rate" aria-pressed="true">Misread rate</button>
+        <button data-sort="disagreement_mean" aria-pressed="false">Disagreement</button>
+        <button data-sort="bug_fixes" aria-pressed="false">Bug fixes</button>
+        <button data-sort="key" aria-pressed="false">Name</button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="notice" id="empty" hidden>
       <h3>No functions match your filter</h3>
-      <p>Try a different search term or <button id="clearSearch" class="link-btn">clear the filter</button>.</p>
+      <p>Try a different name or file.</p>
+      <button class="plain" id="clearSearch">Clear the filter</button>
     </div>
   </section>
 
-  <!-- Empty state for when data fails to load -->
-  <section class="empty" id="loadError" hidden>
-    <div class="empty-state">
-      <div class="empty-icon">⚠️</div>
-      <h3>Could not load data</h3>
-      <p>This is a live demo of the Rashomon pipeline. The leaderboard shows 30 functions from the <code>boltons</code> library analyzed by 5 independent Gemini readers.</p>
-      <p>To run locally: <code>python3 scripts/build_leaderboard.py</code> then <code>npx serve web</code></p>
-    </div>
+  <section>
+    <h2>Do misread functions have more bug fixes?</h2>
+    <p class="muted" id="corr"></p>
+    <div class="chart" id="chart"></div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>How the scores work</h2>
+    <dl class="terms">
+      <div><dt>Misread rate</dt><dd>Share of predictions that were wrong. No answer counts as wrong.</dd></div>
+      <div><dt>Disagreement</dt><dd>Average number of different answers for one input. Higher means the readers disagreed more.</dd></div>
+      <div><dt>Clean readers</dt><dd>Readers, out of five, who got every input right.</dd></div>
+      <div><dt>Bug fixes</dt><dd>Commits with fix, bug, patch or resolve in the subject that changed this function.</dd></div>
+      <div><dt>95% range</dt><dd>Wilson interval for the misread rate. A low end above 20% marks the function as confusing.</dd></div>
+      <div><dt>Generators</dt><dd id="generators"></dd></div>
+    </dl>
   </section>
 </main>
 
-<div class="drawer-backdrop" id="backdrop" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-label="witness cards"></aside>
+<dialog id="drawer" aria-label="Function details"></dialog>
 
-<footer class="wrap">
-  <nav class="footer-links" aria-label="Footer navigation">
-    <a href="https://github.com/your-org/rashomon" target="_blank" rel="noopener">GitHub repository</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="https://github.com/your-org/rashomon/blob/main/docs/how-it-works.md" target="_blank" rel="noopener">How it works</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="https://github.com/your-org/rashomon/blob/main/docs/api.md" target="_blank" rel="noopener">Documentation</a>
-    <span class="footer-sep" aria-hidden="true">·</span>
-    <a href="./fn.html?id=boltons/dictutils.py::OrderedMultiDict.itervalues">Example function page</a>
-  </nav>
-  <p id="foot"></p>
-</footer>
-
-<!-- Tooltip template (hidden, cloned by JS) -->
-<template id="tooltipTemplate">
-  <div class="tooltip" role="tooltip">
-    <div class="tooltip-arrow"></div>
-    <div class="tooltip-content"></div>
-  </div>
-</template>
-
-<!-- Guided tour overlay -->
-<div class="tour-overlay" id="tourOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="tourTitle">
-  <div class="tour-step" id="tourStep">
-    <button class="tour-close" aria-label="Skip tour">✕</button>
-    <h3 id="tourTitle"></h3>
-    <p id="tourText"></p>
-    <div class="tour-nav">
-      <button class="tour-prev" id="tourPrev" hidden>Back</button>
-      <button class="tour-next" id="tourNext">Next</button>
-      <button class="tour-done" id="tourDone" hidden>Done</button>
-    </div>
-  </div>
-</div>
+<footer class="wrap"><p id="foot"></p></footer>
 
 <script src="./common.js"></script>
 <script src="./app.js"></script>
