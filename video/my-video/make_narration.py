@@ -7,7 +7,6 @@ if a clip overflows, trim the copy in LINES below — never speed the audio up.
     HYPERFRAMES_PYTHON=<venv>/bin/python python3 make_narration.py
 """
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path

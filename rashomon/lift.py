@@ -20,12 +20,9 @@ import ast
 import hashlib
 import os
 import re
-import time
-from typing import Any
 
-from .astx import FunctionInfo, load_function
+from .astx import FunctionInfo
 from .score import same as score_same
-from .store import read_json, write_json
 
 ALGORITHM = "rashomon.lift/1"
 

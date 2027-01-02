@@ -7,13 +7,13 @@ import sys
 import time
 
 from . import WITNESS_PERSONAS, __version__
-from .astx import PickFilters, apply_filters, extract_from_files, load_function
+from .astx import PickFilters, extract_from_files, load_function
 from .history import bugfix_history, changed_files, churned_files, is_git_repo
 from .llm import BackendUnavailable, LLMBackend
 from .probes import heuristic_cases, llm_cases, materialise
 from .score import same as score_same  # noqa: F401
 from .score import score_all
-from .store import func_key, read_json, write_json
+from .store import read_json, write_json
 from .witnesses import run_witnesses
 
 
